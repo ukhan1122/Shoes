@@ -31,7 +31,7 @@ export default function CartView() {
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_320px]">
         <ul className="divide-y divide-neutral-200">
           {items.map((item) => {
-            const key = `${item.slug}__${item.size}`;
+            const key = `${item.slug}__${item.color ?? ""}__${item.size}`;
             return (
               <li key={key} className="flex gap-6 py-6">
                 {item.image ? (
@@ -57,7 +57,7 @@ export default function CartView() {
                         {item.name}
                       </Link>
                       <p className="mt-1 text-sm text-neutral-500">
-                        Size {item.size}
+                        {item.color ? `${item.color}, ${item.size}` : `Size ${item.size}`}
                       </p>
                     </div>
                     <p className="text-sm font-medium">

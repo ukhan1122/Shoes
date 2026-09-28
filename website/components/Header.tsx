@@ -36,6 +36,9 @@ export default function Header() {
               </span>
             )}
           </Link>
+          <Link href="/track-order" className={linkClass("/track-order")}>
+            Track order
+          </Link>
         </nav>
       </div>
     </header>

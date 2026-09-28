@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useState} from 'react'
+import {AddIcon} from '@sanity/icons/Add'
 import {EditIcon} from '@sanity/icons/Edit'
 import {EllipsisVerticalIcon} from '@sanity/icons/EllipsisVertical'
 import {SelectIcon} from '@sanity/icons/Select'
@@ -33,8 +34,8 @@ interface ProductRow {
 export const BrandProductList: UserComponent = (props) => {
   const {options} = props
   const brandId = typeof options?.brandId === 'string' ? options.brandId : ''
-  const client = useClient({apiVersion: API_VERSION})
   const {navigateIntent} = usePaneRouter()
+  const client = useClient({apiVersion: API_VERSION})
   const toast = useToast()
 
   const [rows, setRows] = useState<ProductRow[] | null>(null)
@@ -45,19 +46,33 @@ export const BrandProductList: UserComponent = (props) => {
   const [busy, setBusy] = useState(false)
   const [deletingMany, setDeletingMany] = useState<number | null>(null)
   const [busyMany, setBusyMany] = useState(false)
+  const [creating, setCreating] = useState(false)
+
+  const createProduct = useCallback(async () => {
+    setCreating(true)
+    try {
+      const id = `drafts.${crypto.randomUUID()}`
+      await client.create({_id: id, _type: 'product'})
+      navigateIntent('edit', {id, type: 'product'})
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Create product failed')
+    } finally {
+      setCreating(false)
+    }
+  }, [client, navigateIntent])
 
   const load = useCallback(async () => {
-    if (!brandId) return
     setRows(null)
     setError(null)
     try {
+      const filter = brandId ? ' && brand._ref == $brandId' : ''
       const docs = await client.fetch<ProductDoc[]>(
-        `*[_type == "product" && brand._ref == $brandId] | order(name asc) {
+        `*[_type == "product"${filter}] | order(name asc) {
           _id,
           name,
           "image": coalesce(colors[0].images[0].asset->url, frontImage.asset->url)
         }`,
-        {brandId},
+        brandId ? {brandId} : {},
       )
 
       const merged = new Map<string, ProductRow>()
@@ -190,14 +205,6 @@ export const BrandProductList: UserComponent = (props) => {
     }
   }, [client, deletingMany, rows, selectedKeys, toast])
 
-  if (!brandId) {
-    return (
-      <Box padding={4}>
-        <Text muted>No brand selected.</Text>
-      </Box>
-    )
-  }
-
   return (
     <Flex direction="column" flex={1} style={{minHeight: 0}}>
       <Flex
@@ -208,9 +215,21 @@ export const BrandProductList: UserComponent = (props) => {
       >
         <Box flex={1} style={{minWidth: 0}}>
           <Text size={1} muted textOverflow="ellipsis">
-            {rows === null ? 'Loading…' : `${rows.length} product${rows.length === 1 ? '' : 's'}`}
+            {rows === null
+              ? 'Loading…'
+              : `${rows.length} product${rows.length === 1 ? '' : 's'}${brandId ? '' : ' total'}`}
           </Text>
         </Box>
+        {!brandId && (
+          <Button
+            mode="bleed"
+            icon={AddIcon}
+            aria-label="Create product"
+            loading={creating}
+            disabled={creating}
+            onClick={() => void createProduct()}
+          />
+        )}
         {selectMode ? (
           <Flex gap={2}>
             <Button

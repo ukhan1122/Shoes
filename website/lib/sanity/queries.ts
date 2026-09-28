@@ -25,7 +25,10 @@ const brandGroupsQuery = groq`*[_type == "brand"] | order(name asc) {
     }
 }`;
 
-const productBySlugQuery = groq`*[_type == "product" && slug.current == $slug][0]`;
+const productBySlugQuery = groq`*[_type == "product" && slug.current == $slug][0] {
+  ...,
+  "slug": slug.current
+}`;
 
 const allSlugsQuery = groq`*[_type == "product" && isPublished == true].slug.current`;
 

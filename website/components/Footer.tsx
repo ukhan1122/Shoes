@@ -25,6 +25,12 @@ export default function Footer() {
           >
             Checkout
           </Link>
+          <Link
+            href="/track-order"
+            className="transition-colors hover:text-foreground"
+          >
+            Track your order
+          </Link>
         </div>
       </div>
     </footer>

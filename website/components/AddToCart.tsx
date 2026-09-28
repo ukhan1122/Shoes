@@ -8,7 +8,7 @@ import { useCart } from "./CartProvider";
 interface AddToCartProps {
   product: {
     _id: string;
-    slug: string;
+    slug: string | { current?: string | null };
     name: string;
     price: number;
     frontUrl: string | null;
@@ -27,6 +27,8 @@ export default function AddToCart({ product, color = null }: AddToCartProps) {
     () => sizes.filter((s) => s.stock > 0),
     [sizes]
   );
+  const slug =
+    typeof product.slug === "string" ? product.slug : product.slug.current;
 
   const label = !selectedSize
     ? "Select a size"
@@ -78,9 +80,10 @@ export default function AddToCart({ product, color = null }: AddToCartProps) {
               if (!selectedSize) return;
               addItem({
                 _id: product._id,
-                slug: product.slug,
+                slug: slug || "",
                 name: product.name,
                 price: product.price,
+                color,
                 size: selectedSize,
                 image: product.frontUrl ?? "",
               });

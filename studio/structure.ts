@@ -1,61 +1,42 @@
-import {CubeIcon} from '@sanity/icons/Cube'
 import {PackageIcon} from '@sanity/icons/Package'
 import {TagIcon} from '@sanity/icons/Tag'
+import {CalendarIcon} from '@sanity/icons/Calendar'
 import type {StructureResolver} from 'sanity/structure'
+import {BrandList} from './components/BrandList'
 import {BrandProductList} from './components/BrandProductList'
 
 const API_VERSION = '2024-01-01'
-const baseId = (id: string) => (id.startsWith('drafts.') ? id.slice('drafts.'.length) : id)
 
-interface BrandRow {
+interface OrderRow {
   _id: string
-  name: string
+  status: string | null
 }
+
+const ORDER_STATUSES = [
+  {value: 'new', title: 'New'},
+  {value: 'confirmed', title: 'Confirmed'},
+  {value: 'shipped', title: 'Shipped'},
+  {value: 'delivered', title: 'Delivered'},
+  {value: 'cancelled', title: 'Cancelled'},
+]
 
 export const structure: StructureResolver = async (S, context) => {
   const client = context.getClient({apiVersion: API_VERSION})
 
-  const [brands, products] = await Promise.all([
-    client.fetch<BrandRow[]>(`*[_type == "brand"] | order(name asc) {_id, name}`),
-    client.fetch<Array<{brandRef: string | null; _id: string}>>(
-      `*[_type == "product"] {"brandRef": brand._ref, _id}`,
-    ),
-  ])
+  const orders = await client.fetch<OrderRow[]>(`*[_type == "order"] {_id, status}`)
 
-  const productSets = new Map<string, Set<string>>()
-  for (const product of products) {
-    if (!product.brandRef) continue
-    const brandId = product.brandRef
-    if (!productSets.has(brandId)) productSets.set(brandId, new Set())
-    productSets.get(brandId)!.add(baseId(product._id))
-  }
-
-  const brandItems = brands.map((brand) => {
-    const count = productSets.get(brand._id)?.size ?? 0
+  const orderStatusItems = ORDER_STATUSES.map((status) => {
+    const count = orders.filter((order) => order.status === status.value).length
     return S.listItem()
-      .id(`brand-${brand._id}`)
-      .icon(CubeIcon)
-      .title(count > 0 ? `${brand.name} (${count})` : brand.name)
+      .id(`orders-${status.value}`)
+      .title(`${status.title} (${count})`)
       .child(
-        S.list()
-          .id(`brand-${brand._id}-group`)
-          .title(brand.name)
-          .items([
-            S.documentListItem().id(brand._id).schemaType('brand'),
-            S.divider(),
-            S.listItem()
-              .id(`brand-${brand._id}-products`)
-              .icon(PackageIcon)
-              .title('Products')
-              .child(
-                S.component({
-                  id: `brand-${brand._id}-products-pane`,
-                  title: `${brand.name} products`,
-                  options: {brandId: brand._id},
-                  component: BrandProductList,
-                }),
-              ),
-          ]),
+        S.documentList()
+          .id(`orders-${status.value}-list`)
+          .title(status.title)
+          .filter(`_type == "order" && status == $status`)
+          .params({status: status.value})
+          .defaultOrdering([{field: 'createdAt', direction: 'desc'}]),
       )
   })
 
@@ -68,12 +49,76 @@ export const structure: StructureResolver = async (S, context) => {
         .icon(PackageIcon)
         .title('Products')
         .schemaType('product')
-        .child(S.documentTypeList('product').title('All products')),
+        .child(
+          S.list()
+            .id('productsRoot')
+            .title('Products')
+            .items([
+              S.component({
+                id: 'all-products-custom-list',
+                title: 'All products',
+                component: BrandProductList,
+                options: {allProducts: true},
+              }),
+              S.listItem()
+                .id('productDocuments')
+                .title('Product documents')
+                .child(S.documentTypeList('product').id('product')),
+            ]),
+        ),
       S.divider(),
+      S.listItem()
+        .id('orders')
+        .icon(CalendarIcon)
+        .title('Orders')
+        .child(
+          S.list()
+            .id('ordersGroup')
+            .title('Orders')
+            .items([
+              S.documentTypeList('order')
+                .id('allOrders')
+                .title('All orders')
+                .defaultOrdering([{field: 'createdAt', direction: 'desc'}]),
+              S.divider(),
+              S.listItem()
+                .id('ordersByStatus')
+                .title('By status')
+                .child(
+                  S.list()
+                    .id('ordersStatusGroup')
+                    .title('Orders by status')
+                    .items(orderStatusItems),
+                ),
+            ]),
+        ),
+      S.listItem()
+        .id('whatsappMessages')
+        .title('WhatsApp messages')
+        .child(
+          S.documentTypeList('whatsappMessage')
+            .title('WhatsApp messages')
+            .defaultOrdering([{field: 'timestamp', direction: 'desc'}]),
+        ),
       S.listItem()
         .id('brands')
         .icon(TagIcon)
         .title('Brands')
-        .child(S.list().id('brandGroup').title('Brands').items(brandItems)),
+        .child(
+          S.list()
+            .id('brandsRoot')
+            .title('Brands')
+            .items([
+              S.component({
+                id: 'brands-custom-list',
+                title: 'All brands',
+                component: BrandList,
+              }),
+              S.listItem()
+                .id('brandDocuments')
+                .title('Brand documents')
+                .child(S.documentTypeList('brand').id('brand')),
+            ]),
+        ),
     ])
 }

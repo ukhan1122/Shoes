@@ -10,6 +10,7 @@ interface Order {
   items: ReturnType<typeof useCart>["items"];
   customer: {
     name: string;
+    email: string;
     phone: string;
     address: string;
     note?: string;
@@ -19,16 +20,23 @@ interface Order {
   placedAt: string;
 }
 
+interface PlacedOrder extends Order {
+  orderId: string;
+}
+
 const inputClass =
   "w-full border-b border-neutral-300 bg-transparent py-3 text-base placeholder:text-neutral-400 focus:border-foreground focus:outline-none";
 
 export default function CheckoutForm() {
   const { items, subtotal, clearCart } = useCart();
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
-  const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (items.length === 0 && !placedOrder) {
     return (
@@ -53,6 +61,17 @@ export default function CheckoutForm() {
         <h1 className="text-3xl font-semibold tracking-tight">
           Order received
         </h1>
+        <div className="mt-8 rounded-2xl border border-neutral-200 bg-neutral-50 p-6">
+          <p className="text-sm font-medium tracking-wide text-neutral-500 uppercase">
+            Order ID
+          </p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight">
+            #{placedOrder.orderId}
+          </p>
+          <p className="mt-3 text-sm text-neutral-600">
+            Save this Order ID to check your order status.
+          </p>
+        </div>
         <p className="mt-4 leading-relaxed text-neutral-600">
           Thanks {placedOrder.customer.name.split(" ")[0] || "there"} — your
           order for{" "}
@@ -72,18 +91,38 @@ export default function CheckoutForm() {
     );
   }
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
     const order: Order = {
       items,
-      customer: { name, phone, address, note: note || undefined },
+      customer: { name, email, phone, address, note: note || undefined },
       paymentMethod: "cash-on-delivery",
       subtotal,
       placedAt: new Date().toISOString(),
     };
-    console.log("[ORDER] New order placed:", order);
-    setPlacedOrder(order);
-    clearCart();
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(order),
+      });
+      const result = (await response.json()) as {error?: string; orderId?: string};
+      if (!response.ok || !result.orderId) {
+        throw new Error(result.error || "We couldn't place your order.");
+      }
+      setPlacedOrder({...order, orderId: result.orderId});
+      clearCart();
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "We couldn't place your order. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -99,6 +138,22 @@ export default function CheckoutForm() {
             Delivery details
           </h2>
           <div className="mt-6 space-y-6">
+            <div>
+              <label htmlFor="email" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+              />
+            </div>
             <div>
               <label htmlFor="name" className="sr-only">
                 Full name
@@ -189,9 +244,9 @@ export default function CheckoutForm() {
           </h2>
           <ul className="mt-6 space-y-3 text-sm">
             {items.map((item) => (
-              <li key={`${item.slug}__${item.size}`} className="flex justify-between gap-4">
+              <li key={`${item.slug}__${item.color ?? ""}__${item.size}`} className="flex justify-between gap-4">
                 <span className="text-neutral-600">
-                  {item.name} · {item.size} × {item.quantity}
+                  {item.name} · {item.color ? `${item.color}, ${item.size}` : item.size} × {item.quantity}
                 </span>
                 <span className="font-medium">
                   {formatPrice(item.price * item.quantity)}
@@ -215,10 +270,12 @@ export default function CheckoutForm() {
           </dl>
           <button
             type="submit"
+            disabled={isSubmitting}
             className="mt-8 w-full rounded-full bg-foreground py-4 text-sm font-medium text-background transition-opacity hover:opacity-85"
           >
-            Place order · {formatPrice(subtotal)}
+            {isSubmitting ? "Placing order…" : `Place order · ${formatPrice(subtotal)}`}
           </button>
+          {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
           <p className="mt-4 text-center text-xs text-neutral-500">
             Payment: Cash on Delivery
           </p>

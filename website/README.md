@@ -20,6 +20,22 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## WhatsApp order notifications
+
+The order route sends the existing `order_confirmation` Utility template to the
+customer and independently sends an `admin_order_alert` Utility template to
+`WHATSAPP_ADMIN_NUMBER`. Set the admin number in `92XXXXXXXXXX` format and
+configure both templates in Meta before placing a test order. The admin alert
+template body should contain five variables in this order:
+
+```text
+🛒 New order #{{1}} — {{2}}, {{3}} — {{4}} — Rs {{5}}
+```
+
+They represent order ID, customer name, customer phone, item summary, and
+subtotal. The customer notification can succeed or fail independently of the
+admin notification.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
