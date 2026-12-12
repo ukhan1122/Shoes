@@ -31,13 +31,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     },
     ...brandSlugs.map((slug) => ({
-      url: `${SITE_URL}/brands/${slug}`,
+      url: `${SITE_URL}/collections/${slug}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
     ...slugs.map((slug) => ({
-      url: `${SITE_URL}/shoes/${slug}`,
+      url: `${SITE_URL}/products/${slug}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.8,

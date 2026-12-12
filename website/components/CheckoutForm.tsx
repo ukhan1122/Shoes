@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { formatPrice } from "@/lib/format";
+import {
+  PAYMENT_ACCOUNTS,
+  PAYMENT_LABELS,
+  type PaymentMethod,
+} from "@/lib/site";
 import { useCart } from "./CartProvider";
 
 interface Order {
@@ -15,7 +20,8 @@ interface Order {
     address: string;
     note?: string;
   };
-  paymentMethod: "cash-on-delivery";
+  paymentMethod: PaymentMethod;
+  transactionId?: string;
   subtotal: number;
   placedAt: string;
 }
@@ -34,6 +40,10 @@ export default function CheckoutForm() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
+  const [paymentMethod, setPaymentMethod] =
+    useState<PaymentMethod>("cash-on-delivery");
+  const [transactionId, setTransactionId] = useState("");
+  const isWallet = paymentMethod !== "cash-on-delivery";
   const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,7 +53,7 @@ export default function CheckoutForm() {
       <div className="mx-auto max-w-7xl px-6 pt-16 pb-24 lg:px-8">
         <h1 className="text-3xl font-semibold tracking-tight">Checkout</h1>
         <p className="mt-4 text-neutral-500">
-          Your cart is empty — add a pair before checking out.
+          Your cart is empty — add a product before checking out.
         </p>
         <Link
           href="/"
@@ -78,8 +88,10 @@ export default function CheckoutForm() {
           <span className="font-medium">
             {formatPrice(placedOrder.subtotal)}
           </span>{" "}
-          has been placed. Pay with cash on delivery. A confirmation has been
-          logged by our team.
+          has been placed.{" "}
+          {placedOrder.paymentMethod === "cash-on-delivery"
+            ? "Please pay in cash when your order arrives."
+            : `We received your ${PAYMENT_LABELS[placedOrder.paymentMethod]} transaction ID (${placedOrder.transactionId}) and will confirm your payment shortly.`}
         </p>
         <Link
           href="/"
@@ -98,7 +110,8 @@ export default function CheckoutForm() {
     const order: Order = {
       items,
       customer: { name, email, phone, address, note: note || undefined },
-      paymentMethod: "cash-on-delivery",
+      paymentMethod,
+      transactionId: isWallet ? transactionId.trim() : undefined,
       subtotal,
       placedAt: new Date().toISOString(),
     };
@@ -221,21 +234,77 @@ export default function CheckoutForm() {
           <h2 className="mt-14 text-sm font-medium tracking-wide uppercase text-neutral-500">
             Payment
           </h2>
-          <label className="mt-6 flex cursor-pointer items-center justify-between rounded-2xl border border-neutral-300 p-5">
-            <div>
-              <p className="text-sm font-medium">Cash on Delivery</p>
-              <p className="mt-1 text-sm text-neutral-500">
-                Pay when your order arrives
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => {
+              const active = paymentMethod === method;
+              return (
+                <label
+                  key={method}
+                  className={`flex cursor-pointer flex-col gap-1 rounded-2xl border p-4 transition-colors ${
+                    active
+                      ? "border-stone-900 bg-white shadow-sm"
+                      : "border-neutral-300 hover:border-stone-500"
+                  }`}
+                >
+                  <span className="flex items-center justify-between">
+                    <span className="text-sm font-medium">
+                      {PAYMENT_LABELS[method]}
+                    </span>
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={method}
+                      checked={active}
+                      onChange={() => setPaymentMethod(method)}
+                      className="h-4 w-4 accent-stone-900"
+                    />
+                  </span>
+                  <span className="text-xs text-neutral-500">
+                    {method === "cash-on-delivery"
+                      ? "Pay when it arrives"
+                      : "Pay now from your wallet"}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+
+          {isWallet ? (
+            <div className="mt-4 rounded-2xl border border-lime-200 bg-lime-50 p-5 text-sm">
+              <p className="font-medium text-stone-900">
+                Send {formatPrice(subtotal)} to our{" "}
+                {PAYMENT_ACCOUNTS[paymentMethod].label} account:
               </p>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-stone-700">
+                <dt>Account number</dt>
+                <dd className="font-semibold tracking-wide text-stone-900">
+                  {PAYMENT_ACCOUNTS[paymentMethod].number}
+                </dd>
+                <dt>Account title</dt>
+                <dd className="font-semibold text-stone-900">
+                  {PAYMENT_ACCOUNTS[paymentMethod].title}
+                </dd>
+              </dl>
+              <p className="mt-3 text-stone-600">
+                After paying, enter the Transaction ID (TID) from your
+                confirmation SMS below. We ship once the payment is verified.
+              </p>
+              <label htmlFor="tid" className="sr-only">
+                Transaction ID
+              </label>
+              <input
+                id="tid"
+                name="tid"
+                type="text"
+                required
+                inputMode="numeric"
+                placeholder="Transaction ID (TID)"
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+                className={`${inputClass} mt-2`}
+              />
             </div>
-            <input
-              type="radio"
-              name="payment"
-              checked
-              readOnly
-              className="h-4 w-4 accent-foreground"
-            />
-          </label>
+          ) : null}
         </div>
 
         <aside className="h-fit border border-neutral-200 p-6 lg:sticky lg:top-6">
@@ -277,7 +346,7 @@ export default function CheckoutForm() {
           </button>
           {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
           <p className="mt-4 text-center text-xs text-neutral-500">
-            Payment: Cash on Delivery
+            Payment: {PAYMENT_LABELS[paymentMethod]}
           </p>
         </aside>
       </form>

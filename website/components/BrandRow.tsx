@@ -98,7 +98,7 @@ export default function BrandRow({
             </h2>
           </div>
           <Link
-            href={`/brands/${slug}`}
+            href={`/collections/${slug}`}
             className="shrink-0 text-sm font-medium text-neutral-500 underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
             View all

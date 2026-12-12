@@ -79,9 +79,37 @@ export const order = defineType({
       name: 'paymentMethod',
       title: 'Payment method',
       type: 'string',
-      options: {list: [{title: 'Cash on delivery', value: 'cod'}]},
+      options: {
+        list: [
+          {title: 'Cash on delivery', value: 'cod'},
+          {title: 'JazzCash', value: 'jazzcash'},
+          {title: 'Easypaisa', value: 'easypaisa'},
+        ],
+      },
       initialValue: 'cod',
-      validation: (rule) => rule.required().valid('cod'),
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'transactionId',
+      title: 'Transaction ID (TID)',
+      type: 'string',
+      description: 'Sent by the customer for JazzCash / Easypaisa. Check it in your wallet app.',
+      hidden: ({document}) => document?.paymentMethod === 'cod',
+    }),
+    defineField({
+      name: 'paymentStatus',
+      title: 'Payment status',
+      type: 'string',
+      options: {
+        list: [
+          {title: 'Cash on delivery', value: 'cod'},
+          {title: 'Pending verification', value: 'pending'},
+          {title: 'Paid (verified)', value: 'paid'},
+          {title: 'Payment not found', value: 'failed'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'cod',
     }),
     defineField({
       name: 'status',

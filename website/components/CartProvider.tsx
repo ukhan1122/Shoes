@@ -36,7 +36,7 @@ const keyFor = (slug: string, size: string, color: string | null = null) =>
 
 const CartContext = createContext<CartValue | null>(null);
 
-const STORAGE_KEY = "sole-district-cart";
+const STORAGE_KEY = "zenvora-cart";
 
 function normalizeCartItem(value: unknown): CartItem | null {
   if (!value || typeof value !== "object") return null;

@@ -70,7 +70,7 @@ export const BrandProductList: UserComponent = (props) => {
         `*[_type == "product"${filter}] | order(name asc) {
           _id,
           name,
-          "image": coalesce(colors[0].images[0].asset->url, frontImage.asset->url)
+          "image": coalesce(image.asset->url, colors[0].images[0].asset->url, frontImage.asset->url)
         }`,
         brandId ? {brandId} : {},
       )
@@ -267,7 +267,7 @@ export const BrandProductList: UserComponent = (props) => {
 
             {rows && rows.length === 0 && (
               <Box padding={2}>
-                <Text muted>No products under this brand.</Text>
+                <Text muted>No products in this collection.</Text>
               </Box>
             )}
 

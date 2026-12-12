@@ -2,7 +2,7 @@ import {defineField, defineType} from 'sanity'
 
 export const brand = defineType({
   name: 'brand',
-  title: 'Brand',
+  title: 'Collection',
   type: 'document',
   fields: [
     defineField({
@@ -15,7 +15,7 @@ export const brand = defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
-      description: 'URL identifier, e.g. "run-series". Auto-generated from the name.',
+      description: 'URL identifier, e.g. "pure-honey". Auto-generated from the name.',
       options: {
         source: 'name',
         maxLength: 96,

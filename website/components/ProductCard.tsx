@@ -1,59 +1,68 @@
-import Image from "next/image";
 import Link from "next/link";
 
-import { imageUrlFor, resolveProductImages } from "@/lib/sanity/client";
+import { productImageUrls } from "@/lib/sanity/client";
 import type { ProductSummary } from "@/lib/sanity/types";
 import { formatPrice } from "@/lib/format";
+
+import ProductVisual from "./ProductVisual";
 
 interface ProductCardProps {
   product: ProductSummary;
   priority?: boolean;
 }
 
+export function lowestPrice(product: ProductSummary): number {
+  const prices = (product.sizes ?? [])
+    .map((s) => s.price)
+    .filter((n): n is number => typeof n === "number" && n > 0);
+  return prices.length ? Math.min(...prices) : product.price;
+}
+
 export default function ProductCard({
   product,
   priority = false,
 }: ProductCardProps) {
-  const { front, back } = resolveProductImages(product);
-  const frontUrl = imageUrlFor(front);
-  const backUrl = imageUrlFor(back);
+  const { front: frontUrl } = productImageUrls(product);
+  const hasVariants = (product.sizes?.length ?? 0) > 1;
 
   return (
-    <Link href={`/shoes/${product.slug}`} className="group block">
+    <Link href={`/products/${product.slug}`} className="group block">
       <div
         data-card-image
-        className="relative aspect-[4/5] overflow-hidden bg-white"
+        className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-white transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]"
       >
-        <div className="absolute inset-0">
+        <div className="absolute inset-3 transition-transform duration-700 ease-out group-hover:scale-[1.06] group-hover:-rotate-2">
           {frontUrl ? (
-            <Image
+            <ProductVisual
               src={frontUrl}
               alt={product.name}
-              fill
-              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="object-contain transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.03] group-hover:opacity-0"
+              cutout={product.cutout}
+              sizes="(min-width: 1024px) 320px, 288px"
               priority={priority}
             />
           ) : null}
         </div>
-        {backUrl ? (
-          <div className="absolute inset-0 opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100">
-            <Image
-              src={backUrl}
-              alt={`${product.name} — back view`}
-              fill
-              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="object-contain"
-            />
-          </div>
-        ) : null}
+        <span className="absolute right-4 bottom-4 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-stone-900 text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          →
+        </span>
       </div>
-      <div className="mt-4 flex flex-col gap-1">
-        <h3 className="text-sm font-medium tracking-wide">{product.name}</h3>
-        <p className="text-sm capitalize text-neutral-500">
-          {product.category}
+      <div className="mt-4 flex items-start justify-between gap-3 px-1">
+        <div>
+          <h3 className="font-medium tracking-tight text-stone-900">
+            {product.name}
+          </h3>
+          {product.category ? (
+            <p className="mt-0.5 text-sm text-stone-500 capitalize">
+              {product.category}
+            </p>
+          ) : null}
+        </div>
+        <p className="shrink-0 font-semibold text-stone-900 tabular-nums">
+          {hasVariants ? (
+            <span className="mr-1 text-xs font-normal text-stone-500">from</span>
+          ) : null}
+          {formatPrice(lowestPrice(product))}
         </p>
-        <p className="text-sm font-medium">{formatPrice(product.price)}</p>
       </div>
     </Link>
   );

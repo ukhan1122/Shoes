@@ -21,8 +21,12 @@ export const sanityConfigured = Boolean(client);
 const builder = client ? createImageUrlBuilder(client) : null;
 
 export function resolveProductImages(
-  product: Pick<ProductSummary, "colors" | "frontImage" | "backImage">
+  product: Pick<ProductSummary, "colors" | "frontImage" | "backImage" | "image">
 ): { front?: ProductImage; back?: ProductImage } {
+  if (product.image?.asset) {
+    const extra = product.colors?.[0]?.images?.[0];
+    return { front: product.image, back: extra };
+  }
   const images = product.colors?.[0]?.images;
   if (images && images.length > 0) {
     return {
@@ -59,4 +63,16 @@ export function blurImageUrlFor(
   } catch {
     return null;
   }
+}
+/** Main image URLs for a product: its Sanity images. */
+export function productImageUrls(
+  product: Pick<
+    ProductSummary,
+    "colors" | "frontImage" | "backImage" | "image"
+  >
+): { front: string | null; back: string | null } {
+  const { front, back } = resolveProductImages(product);
+  const f = imageUrlFor(front);
+  const b = imageUrlFor(back);
+  return { front: f, back: b && b !== f ? b : null };
 }

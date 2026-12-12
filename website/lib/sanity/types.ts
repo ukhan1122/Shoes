@@ -8,6 +8,8 @@ export interface ProductImage {
 export interface SizeOption {
   size: string;
   stock: number;
+  /** Optional price for this pack size; falls back to the product price. */
+  price?: number | null;
 }
 
 export interface ColorOption {
@@ -22,6 +24,11 @@ export interface Product {
   price: number;
   description?: string;
   category: string;
+  tagline?: string;
+  /** Main product photo. */
+  image?: ProductImage;
+  /** True when the photo has a transparent background. */
+  cutout?: boolean;
   frontImage?: ProductImage;
   backImage?: ProductImage;
   colors?: ColorOption[];
@@ -35,6 +42,11 @@ export interface ProductSummary {
   slug: string;
   price: number;
   category: string;
+  tagline?: string;
+  /** Main product photo. */
+  image?: ProductImage;
+  /** True when the photo has a transparent background. */
+  cutout?: boolean;
   frontImage?: ProductImage;
   backImage?: ProductImage;
   colors?: ColorOption[];

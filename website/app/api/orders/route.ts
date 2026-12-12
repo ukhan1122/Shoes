@@ -3,6 +3,8 @@ import {createHash} from "node:crypto";
 import {Resend} from "resend";
 import {NextResponse} from "next/server";
 
+import {PAYMENT_LABELS, type PaymentMethod} from "@/lib/site";
+
 interface OrderItemInput {
   name: string;
   slug: string;
@@ -21,7 +23,9 @@ interface OrderInput {
     address: string;
     note?: string;
   };
-  paymentMethod: "cash-on-delivery";
+  paymentMethod: PaymentMethod;
+  /** Transaction ID for JazzCash / Easypaisa payments. */
+  transactionId?: string;
   subtotal: number;
 }
 
@@ -58,7 +62,9 @@ function isValidOrder(input: unknown): input is OrderInput {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer?.email || "") &&
     isNonEmptyString(customer?.phone) &&
     isNonEmptyString(customer?.address) &&
-    order.paymentMethod === "cash-on-delivery" &&
+    (order.paymentMethod === "cash-on-delivery" ||
+      ((order.paymentMethod === "jazzcash" || order.paymentMethod === "easypaisa") &&
+        isNonEmptyString(order.transactionId))) &&
     typeof order.subtotal === "number" &&
     Number.isFinite(order.subtotal) &&
     order.subtotal >= 0
@@ -119,6 +125,7 @@ async function notifyTelegram(orderId: string, order: OrderInput) {
     `${order.customer.name} — ${order.customer.phone}`,
     formatItems(order.items),
     `Total: Rs ${order.subtotal.toLocaleString("en-PK")}`,
+    `Payment: ${PAYMENT_LABELS[order.paymentMethod]}${order.transactionId ? ` · TID ${order.transactionId}` : ""}`,
     `Address: ${order.customer.address}`,
   ].join("\n");
 
@@ -175,7 +182,7 @@ async function sendConfirmationEmail(orderId: string, order: OrderInput) {
       <p>Your order ID is <strong>#${escapeHtml(orderId)}</strong>.</p>
       <ul>${items}</ul>
       <p><strong>Total: Rs ${order.subtotal.toLocaleString("en-PK")}</strong></p>
-      <p>Payment method: Cash on Delivery</p>
+      <p>Payment method: ${PAYMENT_LABELS[order.paymentMethod]}${order.transactionId ? ` (Transaction ID: ${escapeHtml(order.transactionId)} — we will verify your payment shortly)` : ""}</p>
     `,
   });
   if (error) throw new Error(error.message);
@@ -353,7 +360,9 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     })),
     subtotal: input.subtotal,
-    paymentMethod: "cod",
+    paymentMethod: input.paymentMethod === "cash-on-delivery" ? "cod" : input.paymentMethod,
+    ...(input.transactionId?.trim() ? {transactionId: input.transactionId.trim()} : {}),
+    paymentStatus: input.paymentMethod === "cash-on-delivery" ? "cod" : "pending",
     status: "new",
     createdAt,
   };

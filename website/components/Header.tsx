@@ -12,32 +12,46 @@ export default function Header() {
   const pathname = usePathname();
 
   const linkClass = (href: string) =>
-    `text-sm tracking-wide transition-colors ${
+    `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
       pathname === href
-        ? "text-foreground"
-        : "text-neutral-500 hover:text-foreground"
+        ? "bg-stone-900 text-white"
+        : "text-stone-600 hover:bg-stone-900/5 hover:text-stone-900"
     }`;
 
   return (
-    <header className="border-b border-neutral-200/70">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
-        <Link href="/" className="-tracking-[0.04em] text-lg font-semibold">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <div className="pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between rounded-full border border-white/60 bg-white/70 pr-2 pl-6 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+        <Link
+          href="/"
+          className="text-lg font-semibold tracking-[-0.04em] text-stone-900"
+        >
           {SITE_NAME}
+          <span className="text-lime-600">.</span>
         </Link>
-        <nav className="flex items-center gap-8">
-          <Link href="/" className={linkClass("/")}>
+        <nav className="flex items-center gap-1">
+          <Link href="/#shop" className={linkClass("/shop")}>
             Shop
           </Link>
-          <Link href="/cart" className={linkClass("/cart")}>
-            Cart
-            {count > 0 && (
-              <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-medium text-background">
-                {count}
-              </span>
-            )}
-          </Link>
-          <Link href="/track-order" className={linkClass("/track-order")}>
+          <Link
+            href="/track-order"
+            className={`hidden sm:inline-flex ${linkClass("/track-order")}`}
+          >
             Track order
+          </Link>
+          <Link
+            href="/cart"
+            className={`inline-flex items-center gap-2 ${linkClass("/cart")}`}
+          >
+            Cart
+            <span
+              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold ${
+                pathname === "/cart"
+                  ? "bg-white text-stone-900"
+                  : "bg-lime-600 text-white"
+              }`}
+            >
+              {count}
+            </span>
           </Link>
         </nav>
       </div>

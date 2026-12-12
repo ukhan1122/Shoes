@@ -41,7 +41,7 @@ export default function CartView() {
                       alt={item.name}
                       width={96}
                       height={112}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   </div>
                 ) : (
@@ -51,13 +51,13 @@ export default function CartView() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <Link
-                        href={`/shoes/${item.slug}`}
+                        href={`/products/${item.slug}`}
                         className="text-sm font-medium hover:underline"
                       >
                         {item.name}
                       </Link>
                       <p className="mt-1 text-sm text-neutral-500">
-                        {item.color ? `${item.color}, ${item.size}` : `Size ${item.size}`}
+                        {item.color ? `${item.color}, ${item.size}` : item.size}
                       </p>
                     </div>
                     <p className="text-sm font-medium">

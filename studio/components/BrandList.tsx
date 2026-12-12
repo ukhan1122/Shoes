@@ -54,7 +54,7 @@ export const BrandList: UserComponent = () => {
     } catch (err) {
       toast.push({
         status: 'error',
-        title: 'Create brand failed',
+        title: 'Create collection failed',
         description: err instanceof Error ? err.message : undefined,
       })
     } finally {
@@ -97,7 +97,7 @@ export const BrandList: UserComponent = () => {
       }
       setRows([...merged.values()])
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load brands')
+      setError(err instanceof Error ? err.message : 'Failed to load collections')
     }
   }, [client])
 
@@ -136,7 +136,7 @@ export const BrandList: UserComponent = () => {
     if (blocked(deleting)) {
       toast.push({
         status: 'error',
-        title: 'Brand cannot be deleted',
+        title: 'Collection cannot be deleted',
         description: 'Reassign or delete its products first.',
       })
       setDeleting(null)
@@ -163,7 +163,7 @@ export const BrandList: UserComponent = () => {
     if (blockedRows.length > 0) {
       toast.push({
         status: 'error',
-        title: 'Some brands cannot be deleted',
+        title: 'Some collections cannot be deleted',
         description: `${blockedRows.map((row) => row.name).join(', ')} still have products assigned.`,
       })
       setDeletingMany(null)
@@ -174,7 +174,7 @@ export const BrandList: UserComponent = () => {
       const tx = client.transaction()
       for (const row of selected) for (const id of row.deleteIds) tx.delete(id)
       await tx.commit()
-      toast.push({status: 'success', title: `Deleted ${selected.length} brands`})
+      toast.push({status: 'success', title: `Deleted ${selected.length} collections`})
       exitSelectMode()
       setDeletingMany(null)
       await load()
@@ -188,7 +188,7 @@ export const BrandList: UserComponent = () => {
   return (
     <Flex direction="column" flex={1} style={{minHeight: 0}}>
       <Flex align="center" gap={2} padding={2} style={{borderBottom: '1px solid var(--card-border-color)'}}>
-        <Box flex={1}><Text size={1} muted>{rows === null ? 'Loading…' : `${rows.length} brands`}</Text></Box>
+        <Box flex={1}><Text size={1} muted>{rows === null ? 'Loading…' : `${rows.length} collections`}</Text></Box>
         <Button
           mode="bleed"
           icon={AddIcon}
@@ -220,7 +220,7 @@ export const BrandList: UserComponent = () => {
                   <Stack flex={1} space={3} style={{minWidth: 0}}>
                     <Box>
                       <Text size={2} weight="semibold" style={{display: 'block'}}>
-                        {row.name || 'Unnamed brand'}
+                        {row.name || 'Unnamed collection'}
                       </Text>
                       <Text size={1} muted style={{display: 'block', marginTop: 4}}>
                         {row.productCount} product{row.productCount === 1 ? '' : 's'}
@@ -238,7 +238,7 @@ export const BrandList: UserComponent = () => {
         {selectMode && selectedKeys.size > 0 && <Card tone="positive" shadow={2} radius={2} margin={2}><Flex align="center" gap={3} padding={3}><Text size={1} weight="semibold">{selectedKeys.size} selected</Text><Box flex={1} /><Button tone="critical" icon={TrashIcon} text="Delete selected" onClick={() => setDeletingMany(selectedKeys.size)} /></Flex></Card>}
       </Card>
       {deleting && <Dialog id="delete-brand-dialog" header="Delete brand" onClose={() => setDeleting(null)} footer={<Flex justify="flex-end" gap={2} padding={3}><Button text="Cancel" mode="ghost" onClick={() => setDeleting(null)} /><Button text="Delete" tone="critical" loading={busy} disabled={busy} onClick={() => void confirmDelete()} /></Flex>}><Stack gap={3} padding={3}><Text>{blocked(deleting) ? `${deleting.name} still has ${deleting.productCount} assigned product${deleting.productCount === 1 ? '' : 's'}. Reassign or delete those products first.` : `Delete ${deleting.name}? This cannot be undone.`}</Text></Stack></Dialog>}
-      {deletingMany !== null && <Dialog id="bulk-delete-brand-dialog" header="Delete brands" onClose={() => setDeletingMany(null)} footer={<Flex justify="flex-end" gap={2} padding={3}><Button text="Cancel" mode="ghost" onClick={() => setDeletingMany(null)} /><Button text={`Delete ${deletingMany} brands`} tone="critical" loading={busyMany} disabled={busyMany} onClick={() => void confirmBulkDelete()} /></Flex>}><Stack gap={3} padding={3}><Text>Brands with assigned products cannot be deleted. Reassign or delete those products first.</Text></Stack></Dialog>}
+      {deletingMany !== null && <Dialog id="bulk-delete-brand-dialog" header="Delete collections" onClose={() => setDeletingMany(null)} footer={<Flex justify="flex-end" gap={2} padding={3}><Button text="Cancel" mode="ghost" onClick={() => setDeletingMany(null)} /><Button text={`Delete ${deletingMany} collections`} tone="critical" loading={busyMany} disabled={busyMany} onClick={() => void confirmBulkDelete()} /></Flex>}><Stack gap={3} padding={3}><Text>Collections with assigned products cannot be deleted. Reassign or delete those products first.</Text></Stack></Dialog>}
     </Flex>
   )
 }

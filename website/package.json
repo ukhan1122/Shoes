@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@sanity/client": "^8.6.2",
     "@sanity/image-url": "^2.1.1",
     "groq": "^6.15.0",

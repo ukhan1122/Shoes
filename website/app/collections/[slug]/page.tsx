@@ -29,8 +29,8 @@ export async function generateMetadata({
 
   return {
     title: brand.name,
-    description: `Shop the full ${brand.name} footwear collection at ${SITE_NAME}.`,
-    alternates: { canonical: `/brands/${brand.slug}` },
+    description: `Shop the full ${brand.name} collection at ${SITE_NAME}.`,
+    alternates: { canonical: `/collections/${brand.slug}` },
   };
 }
 
@@ -67,7 +67,7 @@ export default async function BrandPage({
         ) : null}
         <div>
           <p className="text-xs font-medium tracking-[0.24em] text-neutral-400 uppercase">
-            Brand
+            Collection
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
             {brand.name}

@@ -50,21 +50,10 @@ export const structure: StructureResolver = async (S, context) => {
         .title('Products')
         .schemaType('product')
         .child(
-          S.list()
-            .id('productsRoot')
+          S.component(BrandProductList)
+            .id('productsList')
             .title('Products')
-            .items([
-              S.component({
-                id: 'all-products-custom-list',
-                title: 'All products',
-                component: BrandProductList,
-                options: {allProducts: true},
-              }),
-              S.listItem()
-                .id('productDocuments')
-                .title('Product documents')
-                .child(S.documentTypeList('product').id('product')),
-            ]),
+            .options({allProducts: true}),
         ),
       S.divider(),
       S.listItem()
@@ -103,20 +92,20 @@ export const structure: StructureResolver = async (S, context) => {
       S.listItem()
         .id('brands')
         .icon(TagIcon)
-        .title('Brands')
+        .title('Collections')
         .child(
           S.list()
             .id('brandsRoot')
-            .title('Brands')
+            .title('Collections')
             .items([
               S.component({
                 id: 'brands-custom-list',
-                title: 'All brands',
+                title: 'All collections',
                 component: BrandList,
               }),
               S.listItem()
                 .id('brandDocuments')
-                .title('Brand documents')
+                .title('Collection documents')
                 .child(S.documentTypeList('brand').id('brand')),
             ]),
         ),

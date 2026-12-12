@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import ProductGallery from "@/components/ProductGallery";
-import { imageUrlFor, resolveProductImages } from "@/lib/sanity/client";
+import { imageUrlFor, productImageUrls } from "@/lib/sanity/client";
 import {
   fetchAllSlugs,
   fetchProductBySlug,
@@ -37,8 +37,7 @@ export async function generateMetadata({
   const product = await fetchProductBySlug(slug);
   if (!product) return {};
 
-  const { front } = resolveProductImages(product);
-  const image = imageUrlFor(front);
+  const image = productImageUrls(product).front;
   const description = product.description?.slice(0, 160) || undefined;
   const productSlug = normalizeSlug(product.slug);
 
@@ -53,7 +52,7 @@ export async function generateMetadata({
         : undefined,
     },
     alternates: productSlug
-      ? { canonical: `/shoes/${productSlug}` }
+      ? { canonical: `/products/${productSlug}` }
       : undefined,
   };
 }
@@ -68,11 +67,9 @@ export default async function ProductPage({
 
   if (!product) notFound();
 
-  const { front, back } = resolveProductImages(product);
+  const { front: frontUrl, back: backUrl } = productImageUrls(product);
   const productSlug = normalizeSlug(product.slug);
   if (!productSlug) notFound();
-  const frontUrl = imageUrlFor(front);
-  const backUrl = imageUrlFor(back);
   const colors = product.colors?.map((color) => ({
     name: color.name,
     urls: color.images.map((image) => imageUrlFor(image)),
@@ -91,6 +88,7 @@ export default async function ProductPage({
           frontUrl,
           backUrl,
           colors,
+          tagline: product.tagline,
           sizes: product.sizes,
         }}
       />
