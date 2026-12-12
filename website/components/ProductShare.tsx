@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { formatPrice } from "@/lib/format";
 import { CONTACT_PHONE_DIGITS, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -17,9 +17,8 @@ interface Props {
 const icon = "h-5 w-5 fill-current";
 
 export default function ProductShare({ name, path, price, category, variant, sizes }: Props) {
-  const [url, setUrl] = useState(`${SITE_URL}${path}`);
+  const url = `${SITE_URL}${path}`;
   const [copied, setCopied] = useState(false);
-  useEffect(() => setUrl(`${window.location.origin}${path}`), [path]);
 
   const options = (sizes ?? [])
     .filter((s) => s.stock > 0)
@@ -76,7 +75,7 @@ export default function ProductShare({ name, path, price, category, variant, siz
         href={orderHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 py-4 text-base font-semibold text-white transition-colors hover:bg-[#1ebe5a]"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25d366] h-14 px-6 text-base font-semibold text-white transition-colors hover:bg-[#1ebe5a]"
       >
         <svg viewBox="0 0 24 24" className={icon} aria-hidden>{links[1].svg}</svg>
         Order on WhatsApp

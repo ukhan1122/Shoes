@@ -96,8 +96,8 @@ export default function AddToCart({ product, color = null }: AddToCartProps) {
           This product is currently sold out.
         </p>
       ) : (
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center lg:max-w-md">
-          <div className="flex h-14 items-center justify-between rounded-full border border-stone-300 px-2 sm:w-36">
+        <div className="mt-8 flex items-center gap-3 lg:max-w-md">
+          <div className="flex h-14 w-32 shrink-0 items-center justify-between rounded-full border border-stone-300 px-1.5 sm:w-36">
             <button
               type="button"
               aria-label="Decrease quantity"
@@ -135,7 +135,7 @@ export default function AddToCart({ product, color = null }: AddToCartProps) {
               );
               setAdded(true);
             }}
-            className={`h-14 flex-1 rounded-full text-sm font-medium transition-colors ${
+            className={`h-14 min-w-0 flex-1 rounded-full px-4 text-sm font-medium transition-colors ${
               added
                 ? "bg-lime-100 text-stone-900"
                 : "bg-stone-900 text-white hover:bg-lime-800"

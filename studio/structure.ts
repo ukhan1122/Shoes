@@ -53,7 +53,13 @@ export const structure: StructureResolver = async (S, context) => {
           S.component(BrandProductList)
             .id('productsList')
             .title('Products')
-            .options({allProducts: true}),
+            .options({allProducts: true})
+            .child((documentId) =>
+              S.document().documentId(documentId).schemaType('product'),
+            )
+            .canHandleIntent((intent, params) =>
+              ['edit', 'create'].includes(intent) && (!params.type || params.type === 'product'),
+            ),
         ),
       S.divider(),
       S.listItem()
@@ -80,6 +86,14 @@ export const structure: StructureResolver = async (S, context) => {
                     .items(orderStatusItems),
                 ),
             ]),
+        ),
+      S.listItem()
+        .id('paymentProofs')
+        .title('Payment screenshots')
+        .child(
+          S.documentTypeList('paymentProof')
+            .title('Payment screenshots')
+            .defaultOrdering([{field: 'createdAt', direction: 'desc'}]),
         ),
       S.listItem()
         .id('whatsappMessages')
