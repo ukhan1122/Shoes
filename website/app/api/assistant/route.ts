@@ -198,8 +198,14 @@ async function groqStream(apiKey: string, model: string, system: string, message
     body: JSON.stringify({
       model,
       stream: true,
-      max_tokens: 400,
+      max_tokens: 600,
       temperature: 0.4,
+      // Hide the model's internal reasoning so only the answer streams to the customer.
+      ...(model.startsWith("openai/gpt-oss")
+        ? { reasoning_effort: "low", include_reasoning: false }
+        : model.startsWith("qwen/")
+          ? { reasoning_format: "hidden" }
+          : {}),
       messages: [{ role: "system", content: system }, ...messages],
     }),
     signal: AbortSignal.timeout(20000),
@@ -232,8 +238,8 @@ function providers(): Provider[] {
   const list: Provider[] = [];
   const main = process.env.GROQ_API_KEY?.trim();
   const backup = process.env.GROQ_BACKUP_API_KEY?.trim();
-  const model = process.env.GROQ_MODEL?.trim() || "llama-3.1-8b-instant";
-  const model2 = process.env.GROQ_FALLBACK_MODEL?.trim() || "llama-3.3-70b-versatile";
+  const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b";
+  const model2 = process.env.GROQ_FALLBACK_MODEL?.trim() || "qwen/qwen3.8-27b";
 
   for (const [label, key] of [["main", main], ["backup", backup]] as const) {
     if (!key) continue;
